@@ -1,0 +1,17 @@
+name: badge
+runs:
+  using: composite
+  steps:
+    - id: with
+      continue-on-error: true
+      uses: prassoai/macroscope-actions/run@69f77549f71dadd393c8bed2e9f231edac51243f
+      with: {repository: "${{ github.repository }}", agent: Limit Doc, commit: ecc875c5d9f4c7c209db05948e060b406e0917bc, pull-request: "1"}
+    - id: without
+      continue-on-error: true
+      uses: prassoai/macroscope-actions/run@69f77549f71dadd393c8bed2e9f231edac51243f
+      with: {repository: "${{ github.repository }}", agent: Limit Doc, commit: ecc875c5d9f4c7c209db05948e060b406e0917bc}
+    - shell: bash
+      env: {W: "${{ steps.with.outputs.summary }}", O: "${{ steps.without.outputs.summary }}"}
+      run: |
+        echo "WITH OWNER PR: $(echo "$W" | tr '\n' ' ')"
+        echo "WITHOUT PR: $(echo "$O" | tr '\n' ' ')"
